@@ -3,7 +3,7 @@ import { Animated, BackHandler, StyleSheet, View } from 'react-native';
 import { DebugPressable as Pressable } from '../../components/ui/DebugPressable';
 import { Tabs, useFocusEffect } from 'expo-router';
 import type { BottomTabBarButtonProps } from 'expo-router/build/layouts/Tabs';
-import { TAB_BAR_HEIGHT, useTabBarStyle } from '../../components/tabBarStyle';
+import { TAB_BAR_HEIGHT, useTabBarBackgroundStyle, useTabBarStyle } from '../../components/tabBarStyle';
 import { haptic } from '../../constants/haptics';
 import { PixelIcon, PixelIconName } from '../../components/PixelIcon';
 import { TabGlyph, useTabMove } from '../../components/tabs/TabGlyph';
@@ -137,6 +137,7 @@ function TabButton({
 
 export default function TabLayout() {
   const tabBarStyle = useTabBarStyle();
+  const tabBarBackgroundStyle = useTabBarBackgroundStyle();
 
   const assistant = useAssistantPrefs();
   const prefs = useTabPrefs();
@@ -221,6 +222,7 @@ export default function TabLayout() {
         // instead, per tab, through `activityEnabled` below.
         headerShown: false,
         tabBarStyle,
+        tabBarBackground: () => <View style={tabBarBackgroundStyle} />,
         tabBarItemStyle: { height: TAB_BAR_HEIGHT, justifyContent: 'center' },
       }}
     >
