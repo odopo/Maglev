@@ -250,6 +250,10 @@ To add an icon: open `scripts/gen-icons.js`, add `ourName: 'pixelarticons-file-n
 
 ## Patterns
 
+### Floating tab bar
+
+The tab bar stays inset from the screen edges, with a rounded `colors.surface` fill and a `colors.border` hairline. Keep its bottom safe-area padding so tab controls clear Android's system navigation area, and leave a small gap below the surface; use no shadow or elevation.
+
 ### The transfer card and its one status line
 
 A transfer is a card (`components/transfers/DownloadCard.tsx`): `colors.surface`, a 1px `colors.border` hairline, `radius.lg`, `spacing.lg` margins. It holds, top to bottom:
