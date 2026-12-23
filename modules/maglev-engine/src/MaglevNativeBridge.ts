@@ -117,6 +117,12 @@ try {
   NativeModule = null;
 }
 
+/** Reads Android's wallpaper-derived color resources without starting the transfer engine. */
+export function readDynamicThemeTones(): unknown {
+  if (Platform.OS !== 'android' || !NativeModule || typeof NativeModule.getDynamicThemeTones !== 'function') return null;
+  return NativeModule.getDynamicThemeTones();
+}
+
 /**
  * Kotlin still names the engine's own text `message`. It is moved to `debugMessage` here, once, so no screen can read
  * it by habit: words on screen come from `code` (see `utils/videoSites.ts` and `constants/copy.ts`).

@@ -54,6 +54,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.Locale
 
 /**
  * Expo module `MaglevEngine`. The methods mirror `MaglevEngineApi` in `MaglevEngine.types.ts`.
@@ -74,6 +75,27 @@ class MaglevEngineModule : Module() {
 
     private val context: Context?
         get() = appContext.reactContext?.applicationContext
+
+    private fun dynamicThemeTones(): Map<String, Map<String, String>>? {
+        val app = context ?: return null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+
+        val groups = listOf("accent1", "accent2", "accent3", "neutral1", "neutral2", "neutralVariant")
+        val tones = listOf(0, 10, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000)
+        val result = linkedMapOf<String, Map<String, String>>()
+        for (group in groups) {
+            val resourceGroup = if (group == "neutralVariant") "neutral2" else group
+            val colors = linkedMapOf<String, String>()
+            for (tone in tones) {
+                val resourceId = app.resources.getIdentifier("system_${resourceGroup}_$tone", "color", "android")
+                if (resourceId == 0) return null
+                val color = app.getColor(resourceId)
+                colors[tone.toString()] = String.format(Locale.US, "#%06X", 0xFFFFFF and color)
+            }
+            result[group] = colors
+        }
+        return result
+    }
 
     /** Runs [block] on the serialized engine thread and resolves the camelCased result. */
     private fun engine(promise: Promise, block: () -> Map<String, Any?>) {
@@ -220,6 +242,8 @@ class MaglevEngineModule : Module() {
 
     override fun definition() = ModuleDefinition {
         Name("MaglevEngine")
+
+        Function("getDynamicThemeTones") { dynamicThemeTones() }
 
         Events("onTelemetry", "onTorrentCompleted", "onNotificationAction", "onStorageStatus", "onUpdateProgress", "onUpdateResult", "onBlocksChanged", "onNetworkChanged", "onFilterStatus", "onWebViewChanged")
 

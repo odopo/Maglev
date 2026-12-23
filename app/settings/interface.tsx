@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { AccentName, AppearanceMode } from 'maglev-engine';
+import { AccentName, AppearanceMode, NAVIGATION_BAR_RADIUS_STOPS } from 'maglev-engine';
 import { useSettings } from '../../context/SettingsContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, accents, radius, spacing, touch, type } from '../../constants/theme';
@@ -15,6 +15,7 @@ import { fontStyleCopy, tabsCopy } from '../../constants/copy';
 import { haptic, setHapticsEnabled } from '../../constants/haptics';
 import { DensityThumb } from '../../components/settings/DensityThumb';
 import { DensitySheet } from '../../components/settings/DensitySheet';
+import { SliderSetting } from '../../components/settings/SliderSetting';
 import { TabsSection } from '../../components/tabs/TabsSection';
 import { AppIconSection } from '../../components/settings/AppIconSection';
 import type { PixelIconName } from '../../components/PixelIcon';
@@ -53,7 +54,7 @@ const FONT_ICONS: Record<FontStyle, PixelIconName> = { clean: 'interface', retro
 
 export default function InterfaceSettings() {
   const { settings, updateSettings } = useSettings();
-  const { colors, dark } = useTheme();
+  const { colors, dark, dynamicColorsAvailable } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);
   const a = settings.appearance;
   const fontStyle = resolveFontStyle(a.fontStyle);
@@ -101,7 +102,34 @@ export default function InterfaceSettings() {
               );
             })}
           </View>
+          {a.materialYou && dynamicColorsAvailable ? <Caption>Your saved accent returns when Material You is turned off.</Caption> : null}
         </View>
+        {Platform.OS === 'android' ? (
+          <ListRow
+            title="Material You dynamic colours"
+            subtitle={
+              dynamicColorsAvailable
+                ? 'Use wallpaper colours across Maglev.'
+                : 'Wallpaper colours are not available on this device.'
+            }
+            accessory={
+              <Toggle
+                value={a.materialYou}
+                disabled={!dynamicColorsAvailable && !a.materialYou}
+                onValueChange={(materialYou) => set({ materialYou })}
+                accessibilityLabel="Material You dynamic colours"
+              />
+            }
+          />
+        ) : null}
+        <SliderSetting
+          label="Navigation bar corner radius"
+          caption="Adjusts how rounded the floating tab bar is."
+          stops={NAVIGATION_BAR_RADIUS_STOPS}
+          value={a.navigationBarRadius}
+          format={(value) => `${value} dp`}
+          onChange={(navigationBarRadius) => set({ navigationBarRadius })}
+        />
         <View style={s.block} accessibilityRole="radiogroup" accessibilityLabel={fontStyleCopy.label}>
           <Text style={s.label}>{fontStyleCopy.label}</Text>
           {fontStyleCopy.options.map((o) => {

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
-import { radius, spacing } from '../constants/theme';
+import { spacing } from '../constants/theme';
 
 export const TAB_BAR_HEIGHT = 64;
 
@@ -23,7 +23,7 @@ export function useTabBarStyle(): ViewStyle {
 
 /** Draws the rounded surface above the system navigation inset instead of filling the whole bar. */
 export function useTabBarBackgroundStyle(): ViewStyle {
-  const { colors } = useTheme();
+  const { colors, navigationBarRadius } = useTheme();
   const insets = useSafeAreaInsets();
   return useMemo(
     () => ({
@@ -34,9 +34,9 @@ export function useTabBarBackgroundStyle(): ViewStyle {
       bottom: insets.bottom + spacing.sm,
       backgroundColor: colors.surface,
       borderColor: colors.border,
-      borderRadius: radius.xl,
+      borderRadius: navigationBarRadius,
       borderWidth: 1,
     }),
-    [colors, insets.bottom],
+    [colors, insets.bottom, navigationBarRadius],
   );
 }

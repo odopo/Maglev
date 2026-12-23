@@ -56,6 +56,7 @@ test-tab-glyphs|ui|Each tab icon draws the original icon at rest and every anima
 test-haptics|ui|Every buzz uses a named haptic verb, and none fires without a user action.
 test-copy-voice|ui|Every string in constants/copy.ts follows the copy voice, and call sites read from it.
 test-font-style|settings,ui|Clean, Retro and Mono map every font slot to a loaded font; the setting persists.
+test-appearance-controls|settings,ui,engine|Appearance settings persist, Android wallpaper palettes map to the theme, and the floating tab shape is adjustable.
 test-browser-contract|browser,engine|Browser Kotlin view, module registration, TS binding and the bundled block list agree.
 test-browser-ui|browser|Address bar parsing, browser prefs, found-files tray and screen wiring.
 test-browser-found-files|browser|Found-files list: sizes, Clear, remove, reset on navigation, size probe limits.
