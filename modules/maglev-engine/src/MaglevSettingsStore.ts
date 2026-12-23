@@ -5,8 +5,10 @@ import {
   DEFAULT_PEER_TIMEOUT_MINS,
   PEER_TIMEOUT_OPTIONS,
   DEFAULT_LISTEN_PORT,
+  DEFAULT_NAVIGATION_BAR_RADIUS,
   DEFAULT_SETTINGS,
   SETTINGS_SCHEMA_VERSION,
+  isNavigationBarRadius,
   type AccentName,
   type DownloadFolder,
   type MaglevSettings,
@@ -181,6 +183,10 @@ export function migrateSettings(raw: unknown, listenPort: number = DEFAULT_LISTE
     merged.network.mappedPort = listenPort;
   }
   if (!ACCENT_NAMES.includes(merged.appearance.accent)) merged.appearance.accent = 'lime';
+  if (merged.appearance.materialYou !== true) merged.appearance.materialYou = false;
+  if (!isNavigationBarRadius(merged.appearance.navigationBarRadius)) {
+    merged.appearance.navigationBarRadius = DEFAULT_NAVIGATION_BAR_RADIUS;
+  }
   if (!['clean', 'retro', 'mono'].includes(merged.appearance.fontStyle)) merged.appearance.fontStyle = 'clean';
   if (merged.appearance.showSpeedTotals !== true) merged.appearance.showSpeedTotals = false;
   if (merged.appearance.swipeActions !== false) merged.appearance.swipeActions = true;

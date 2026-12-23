@@ -479,6 +479,20 @@ const ALL_SETTINGS: SettingEntry[] = [
   ],
   ),
   e(
+  "appearance-material-you",
+  "Material You dynamic colours",
+  "interface",
+  "Appearance",
+  ["material you", "dynamic theme", "dynamic theming", "wallpaper colours", "wallpaper colors", "system colours", "system colors", "theme"],
+  ),
+  e(
+  "appearance-navigation-radius",
+  "Navigation bar corner radius",
+  "interface",
+  "Appearance",
+  ["floating tab bar", "navigation bar", "rounded", "roundness", "corners", "radius", "shape", "dp"],
+  ),
+  e(
     "appearance-font",
     "Font",
     "interface",

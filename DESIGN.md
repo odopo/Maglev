@@ -252,7 +252,9 @@ To add an icon: open `scripts/gen-icons.js`, add `ourName: 'pixelarticons-file-n
 
 ### Floating tab bar
 
-The tab bar stays inset from the screen edges, with a rounded `colors.surface` fill and a `colors.border` hairline. Keep its bottom safe-area padding so tab controls clear Android's system navigation area, and leave a small gap below the surface; use no shadow or elevation.
+The tab bar stays inset from the screen edges, with a `colors.surface` fill and a `colors.border` hairline. Its corner radius is adjustable in Settings → Appearance (0–32 dp, 32 by default). Keep its bottom safe-area padding so tab controls clear Android's system navigation area, and leave a small gap below the surface; use no shadow or elevation. Android navigation-bar contrast enforcement is disabled so the system does not add a second strip beneath the floating surface.
+
+On Android 12 and later, Settings → Appearance can use the wallpaper's Material You colors throughout Maglev. The selected OLED, Dim, Light or System mode still decides light versus dark; the saved accent returns when dynamic colors are turned off. When system color resources are unavailable, the normal Maglev palette remains in use and the setting explains why.
 
 ### The transfer card and its one status line
 

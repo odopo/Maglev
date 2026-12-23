@@ -48,6 +48,8 @@ maglevEngine.pause(id)
 
 These methods resolve plain values, not an `EngineResult`: `getStorageStatus`, `pickFolder`, `pickDownloadFolder` and `useDefaultDownloadFolder`, `getAppIcon`, `openBatterySettings`, `openNotificationSettings` and `openLiveUpdateSettings`, `getPlaybackSupport`, `getScheduleStatus`, `getFeedAutomationStatus`, `getInstallSource`, `getPermissionStatus`, `verifyListSignature`, `videoSitesVersion`, `videoSitesStatus`, `videoSitesConfigure`, `videoSitesReport` and `videoSitesPeek`, `listsConfigure`, and `getActiveBlocks`. `setFollowed` and `getFollowed` are plain too, and so are `animationsOff` and `takeNeedsYouNote`. `getPieceBitfield`, `version` and `sortPreview` are plain too (see their rows).
 
+`getDynamicThemeTones()` is a synchronous, UI-only read. On Android 12 and later it reads Android's wallpaper-derived `accent1`, `accent2`, `accent3`, `neutral1` and `neutral2` color resources, keyed by their numeric tone suffixes. `neutralVariant` is an alias of `neutral2` because Android does not expose a separate neutral-variant resource palette. The method returns `null` below Android 12 or when any required resource is unavailable. It does not start the engine or call Rust.
+
 ### Engine and torrents
 
 | Method | JNI export | Notes |

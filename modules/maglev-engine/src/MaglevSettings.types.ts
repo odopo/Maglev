@@ -21,6 +21,15 @@ export type TelemetryDensity = 'COMPACT' | 'VERBOSE';
 /** UI font style. Never sent to the engine. */
 export type FontStyle = 'clean' | 'retro' | 'mono';
 export type AppearanceMode = 'oled' | 'dim' | 'light' | 'system';
+export const NAVIGATION_BAR_RADIUS_STOPS = [0, 8, 16, 24, 32] as const;
+export const DEFAULT_NAVIGATION_BAR_RADIUS = 32;
+export function isNavigationBarRadius(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    NAVIGATION_BAR_RADIUS_STOPS.some((stop) => stop === value)
+  );
+}
 export type AccentName = 'lime' | 'cyan' | 'pink' | 'orange' | 'violet' | 'blue' | 'amber' | 'mint';
 export type StorageMode = 'POSIX' | 'SAF';
 export type EncryptionMode = 'REQUIRED' | 'PREFERRED' | 'DISABLED';
@@ -158,6 +167,10 @@ export interface AppearanceSettings {
   theme: ThemeMode;
   mode: AppearanceMode;
   accent: AccentName;
+  /** Use Android wallpaper-derived Material You colors when available. UI only. */
+  materialYou: boolean;
+  /** Roundedness of the floating bottom tab bar, in dp. UI only. */
+  navigationBarRadius: number;
   telemetryDensity: TelemetryDensity;
   fontStyle: FontStyle;
   /** Transfers screen: show the total speeds strip with Pause all / Resume all. Off by default. */
@@ -228,7 +241,7 @@ export interface NotificationSettings {
 }
 
 /** Bump when the persisted shape changes; the store migrates older payloads with defaults. */
-export const SETTINGS_SCHEMA_VERSION = 5;
+export const SETTINGS_SCHEMA_VERSION = 6;
 
 /**
  * The incoming port a new install starts with. A build can ask for another one through its app config
@@ -270,6 +283,8 @@ export const DEFAULT_SETTINGS: MaglevSettings = {
     theme: 'TACTICAL_DARK',
     mode: 'oled',
     accent: 'lime',
+    materialYou: false,
+    navigationBarRadius: DEFAULT_NAVIGATION_BAR_RADIUS,
     telemetryDensity: 'COMPACT',
     fontStyle: 'clean',
     showSpeedTotals: false,

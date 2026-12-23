@@ -1,7 +1,9 @@
-import React, { createContext, useContext, useMemo } from 'react';
-import { useColorScheme } from 'react-native';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { AppState, useColorScheme } from 'react-native';
 import { useSettings } from './SettingsContext';
 import { FontStyleName, resolveFontStyle } from '../constants/fontStyles';
+import { buildMaterialYouColors, parseDynamicThemePalette, type DynamicThemePalette } from '../constants/materialYou';
+import { readDynamicThemeTones } from '../modules/maglev-engine/src/MaglevNativeBridge';
 import {
   AccentName,
   DEFAULT_ACCENT,
@@ -27,32 +29,35 @@ export interface Theme {
   accent: AccentName;
   fontStyle: FontStyleName;
   dark: boolean;
+  materialYou: boolean;
+  dynamicColorsAvailable: boolean;
+  navigationBarRadius: number;
   spacing: Spacing;
   radius: Radius;
   type: Type;
   touch: typeof touch;
 }
 
-/**
- * Appearance fields the settings schema does not carry yet. Until the engine
- * types gain them, they are read defensively and fall back to oled + lime.
- */
-interface ExtendedAppearance {
-  mode?: ThemeMode | 'system';
-  accent?: AccentName;
-  fontStyle?: FontStyleName;
-}
-
 const ThemeContext = createContext<Theme | null>(null);
+
+const readDynamicPalette = (): DynamicThemePalette | null => parseDynamicThemePalette(readDynamicThemeTones());
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { settings } = useSettings();
   const system = useColorScheme();
-  const appearance = settings.appearance as typeof settings.appearance & ExtendedAppearance;
+  const [dynamicPalette, setDynamicPalette] = useState<DynamicThemePalette | null>(readDynamicPalette);
+  const appearance = settings.appearance;
   const legacyTheme = appearance.theme;
   const rawMode = appearance.mode;
   const rawAccent = appearance.accent;
   const fontStyle = resolveFontStyle(appearance.fontStyle);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setDynamicPalette(readDynamicPalette());
+    });
+    return () => subscription.remove();
+  }, []);
 
   const value = useMemo<Theme>(() => {
     const mode: ThemeMode =
@@ -69,18 +74,24 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setActiveFontStyle(fontStyle);
     // PURE_OLED keeps its true-black backdrop; TACTICAL_DARK is the standard oled palette.
     const pureBlack = !rawMode && legacyTheme === 'PURE_OLED';
+    const dynamicColorsAvailable = dynamicPalette !== null;
     return {
-      colors: buildColors(mode, accent, pureBlack),
+      colors: appearance.materialYou && dynamicPalette
+        ? buildMaterialYouColors(mode, dynamicPalette, pureBlack)
+        : buildColors(mode, accent, pureBlack),
       mode,
       accent,
       fontStyle,
       dark: isDarkMode(mode),
+      materialYou: appearance.materialYou,
+      dynamicColorsAvailable,
+      navigationBarRadius: appearance.navigationBarRadius,
       spacing,
       radius,
       type,
       touch,
     };
-  }, [rawMode, rawAccent, legacyTheme, system, fontStyle]);
+  }, [rawMode, rawAccent, legacyTheme, system, fontStyle, appearance.materialYou, appearance.navigationBarRadius, dynamicPalette]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
